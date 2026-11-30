@@ -2,6 +2,12 @@
 
 Sistema Web de Agendamiento de Citas Médicas
 
+## Página web
+
+[Entrar a OSCORP Medical](https://n8s6fqdn-56301.brs.devtunnels.ms/)
+
+**Demostración temporal:** el enlace funciona mientras Dev Tunnels, Visual Studio, la aplicación y SQL Server estén activos. Puede cambiar si se crea otro túnel. Usa solo datos de prueba.
+
 ## 1. Descripción del proyecto
 
 OSCORP Medical es un sistema web orientado a la gestión y reserva de citas médicas. Busca facilitar la organización de turnos entre pacientes y médicos.
