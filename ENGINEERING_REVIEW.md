@@ -182,42 +182,44 @@ Esta revisión es **estática**. Los estados describen el código publicado y su
 
 ## MISIÓN 03 — Infrastructure Request (Proxmox)
 
-Solicitud preliminar de infraestructura para migrar **OSCORP Medical** desde el entorno de desarrollo local (Visual Studio + Dev Tunnels) hacia un servidor dedicado en **Proxmox**:
+Propuesta para un piloto académico con datos ficticios y acceso controlado. El aprovisionamiento requiere aprobación del docente.
 
-1. **¿Qué componentes del producto necesitan instalarse en un servidor?**
-* El ejecutable/publicación de la aplicación web **OSCORP.Web** (compilado en .NET 8).
-* Un servidor web / proxy inverso (**Nginx** o **IIS**) para gestionar el tráfico HTTP/HTTPS externo hacia Kestrel (ASP.NET Core).
-* El motor de base de datos **SQL Server** alojando la instancia `oscorp_db` (ejecutado mediante el script `database/script_oscorp_db.sql`).
+### 1. ¿Qué componentes del producto necesitan instalarse en un servidor?
 
+Una máquina virtual x86-64 en Proxmox VE alojará Nginx, la publicación de `OSCORP.Web` ejecutada por Kestrel como servicio de `systemd`, y SQL Server con almacenamiento persistente. Nginx recibirá las solicitudes HTTPS y las reenviará a Kestrel por loopback. Entity Framework Core conectará la aplicación con SQL Server en esa misma VM. La base del piloto tendrá un nombre propio y se inicializará mediante una copia revisada del DDL que omita el bloque de eliminación y recreación de `oscorp_db`. Las copias de seguridad se guardarán fuera de la VM. [Arquitectura](docs/arquitectura.md) · [Programa](src/OSCORP.Web/Program.cs) · [Esquema SQL](database/script_oscorp_db.sql)
 
-2. **¿Qué sistema operativo y software se necesitan?**
-* **Sistema Operativo:** Ubuntu Server 22.04 LTS (o Windows Server 2022).
-* **Software requerido:**
-* ASP.NET Core Runtime 8.0 (`aspnetcore-runtime-8.0`).
-* Servidor Proxy Inverso: Nginx (en Linux) o IIS con .NET Hosting Bundle (en Windows).
-* Motor SQL Server 2022 (`mssql-server` en Linux o instalación nativa en Windows).
+### 2. ¿Qué sistema operativo y software se necesitan?
 
+Se propone **Ubuntu Server 24.04 LTS x86-64**, con volumen ext4, Nginx, Kestrel bajo `systemd` y **SQL Server 2025 Express**, en una actualización acumulativa compatible con Ubuntu 24.04. Microsoft documenta esa combinación para SQL Server en Linux. La aplicación utiliza ASP.NET Core MVC y el proveedor SQL Server de EF Core 8.0.11 sobre `net8.0`. [Instalación oficial para Ubuntu](https://learn.microsoft.com/en-us/sql/linux/install-upgrade/quickstart-install-ubuntu?view=sql-server-ver17) · [Hospedaje con Nginx](https://learn.microsoft.com/en-us/aspnet/core/host-and-deploy/linux-nginx?view=aspnetcore-8.0) · [Proyecto](src/OSCORP.Web/OSCORP.Web.csproj)
 
+Para reproducir la compilación actual se requiere el runtime ASP.NET Core 8 x64 en una publicación dependiente del framework. Microsoft indica que .NET 8 está fuera de soporte. Su uso quedaría limitado a una prueba académica aislada, con autorización explícita del docente. Antes de habilitar acceso externo sostenido o usar datos reales, actualizar a una versión de .NET con soporte y repetir compilación, pruebas funcionales y pruebas de conexión. [Ciclo de vida de .NET 8](https://dotnet.microsoft.com/en-us/download/dotnet/8.0)
 
+### 3. ¿Cuántos recursos se requieren?
 
-3. **¿Cuántos recursos se requieren (vCPU, RAM y almacenamiento)?**
-* **vCPU:** 2 núcleos virtuales.
-* **Memoria RAM:** 4 GB (2 GB mínimos exigidos por el motor de SQL Server y 2 GB para el servidor web ASP.NET Core y procesos del sistema operativo).
-* **Almacenamiento:** 30 GB en disco SSD (para el sistema operativo, runtimes, logs de aplicación y crecimiento de los registros clínicos en `oscorp_db`).
+| Recurso | Mínimo publicado para SQL Server en Linux | Propuesta inicial para la VM compartida |
+| --- | --- | --- |
+| CPU | 2 núcleos x64, 2 GHz | 4 vCPU |
+| RAM | 2 GB para iniciar el motor | 8 GB para Ubuntu, SQL Server, ASP.NET Core y Nginx |
+| Disco | 6 GB y sistema de archivos ext4 o XFS | 60 GB SSD para sistema, aplicación, base, logs y margen de crecimiento |
 
+Los mínimos publicados corresponden al motor. La propuesta cubre una VM de piloto y queda sujeta a medición. Definir límites de memoria para SQL Server dejando capacidad al sistema y a Kestrel. Dimensionar por separado el destino y la retención de las copias de seguridad. [Requisitos de SQL Server en Linux](https://learn.microsoft.com/en-us/sql/linux/install-upgrade/setup)
 
-4. **¿Qué motor de base de datos y versión se utilizan?**
-* **Motor:** Microsoft SQL Server 2022 (Developer o Express Edition).
+### 4. ¿Qué motor de base de datos y versión se utilizan?
 
+**Desarrollo verificado:** el Paso 4 confirmó conectividad a la instancia local de Windows `SQLEXPRESS`, que respondió como SQL Server Express de 64 bits. Esa consulta no registró la versión ni la compilación del motor. La versión de LocalDB detectada corresponde a una instalación distinta. Obtener `SERVERPROPERTY('ProductVersion')` y `SERVERPROPERTY('ProductLevel')` si se necesita documentar la versión de esa instancia.
 
-5. **¿Cómo se conectarán los usuarios o las aplicaciones al servidor?**
-* **Usuarios (Pacientes, Médicos y Administradores):** Mediante navegador web a través de HTTP/HTTPS (puertos `80` y `443`), reemplazando el enlace temporal de Dev Tunnels por una IP fija o dominio interno en Proxmox.
-* **Aplicación a Base de Datos:** Conexión local interna vía TCP/IP (puerto `1433`) apuntando a `localhost` mediante la cadena de conexión `"OscorpConnection"` configurada en `appsettings.json` (cerrado al exterior por firewall).
-* **Equipo de desarrollo:** Acceso administrativo mediante SSH (puerto `22`) para despliegue de actualizaciones.
+**Despliegue propuesto:** SQL Server 2025 Express para Linux. Registrar la actualización acumulativa instalada y validar el esquema, los límites de la edición y las operaciones de EF Core en la VM. [Ediciones de SQL Server 2025 en Linux](https://learn.microsoft.com/en-us/sql/linux/sql-server-linux-editions-and-components-2025?view=sql-server-ver17) · [Configuración de desarrollo](src/OSCORP.Web/appsettings.json)
 
+### 5. ¿Cómo se conectarán los usuarios, la aplicación y el equipo administrador?
 
-6. **¿Qué justifica los recursos solicitados?**
-* Actualmente el sistema opera de forma temporal mediante Visual Studio y Dev Tunnels en un equipo local. Para pasar a pruebas externas multiusuario, se requiere disponibilidad continua (24/7). La asignación de **2 vCPU y 4 GB de RAM** es el requerimiento técnico indispensable para que SQL Server 2022 y el runtime de .NET 8 operen simultáneamente sin cuellos de botella durante consultas concurrentes de horarios y transacciones `Serializable`.
+- **Acceso web.** Los usuarios acceden por HTTPS (TCP 443) con DNS y certificado válido para el nombre aprobado. Si se habilita TCP 80, se usa solo para redirigir a HTTPS. Nginx termina TLS y reenvía a Kestrel por loopback. El código actual activa la redirección HTTPS y HSTS fuera de desarrollo. Antes del piloto, configurar el procesamiento de encabezados reenviados únicamente desde el proxy de confianza y comprobar el esquema original, las redirecciones y las cookies seguras. [Programa](src/OSCORP.Web/Program.cs) · [Guía de proxy de ASP.NET Core](https://learn.microsoft.com/en-us/aspnet/core/host-and-deploy/linux-nginx?view=aspnetcore-8.0)
+- **Acceso a SQL Server.** La configuración de desarrollo usa `Trusted_Connection=True` para la autenticación integrada de Windows. En la VM Linux propuesta, sin integración con Active Directory, reemplazarla por un usuario SQL exclusivo de la aplicación y permisos mínimos sobre la base del piloto. Inyectar el secreto con la configuración protegida del servicio mediante `ConnectionStrings__OscorpConnection`. Usar cifrado con validación del certificado del servidor y un nombre que coincida con él. Restringir TCP 1433 al acceso local de la aplicación y bloquearlo desde redes externas. [Configuración actual](src/OSCORP.Web/appsettings.json) · [Cadenas de conexión de SqlClient](https://learn.microsoft.com/en-us/sql/connect/ado-net/connection-string-syntax)
+- **Administración.** Restringir SSH con claves y la consola de Proxmox a la red de administración o VPN. Ejecutar la aplicación con una cuenta de servicio sin privilegios administrativos. Mantener parches, registros sin secretos, alertas de uso de disco y copias con restauración probada. Usar datos ficticios y cuentas de QA gestionadas fuera del script de demostración. [Configuración de seguridad del proyecto](docs/arquitectura.md#5-seguridad-y-configuración)
 
+### 6. ¿Qué justifica los recursos solicitados y qué debe aprobar el docente?
 
+El Paso 4 aprobó la restauración y la compilación con el SDK 11 para el destino `net8.0`, con cero errores y cero advertencias. Una consulta independiente con `sqlcmd` confirmó acceso a SQL Server Express. El arranque y las pruebas funcionales quedaron bloqueados por la ausencia de una base OSCORP confirmada como aislada y del runtime compartido ASP.NET Core 8. La conexión desde la aplicación, la persistencia y el comportamiento ante reservas simultáneas siguen sin comprobarse.
 
+La asignación inicial de 4 vCPU, 8 GB de RAM y 60 GB SSD permite evaluar la convivencia del motor y la aplicación. Siguen pendientes la concurrencia esperada, el consumo de CPU y RAM, la latencia de las reservas, la actividad de disco y el crecimiento de datos y logs. Medir estos indicadores en un piloto con datos ficticios, incluyendo reservas concurrentes del mismo horario. Ajustar recursos y acordar el horario de servicio a partir de los resultados. [Servicio de reservas](src/OSCORP.Web/Services/AppointmentService.cs)
+
+**Decisiones del docente antes de aprovisionar:** aprobar el alcance y la duración del piloto, los recursos y el almacenamiento de respaldo, la plataforma y edición de base de datos, el uso académico temporal de .NET 8 o su actualización previa, la red y el acceso HTTPS, y quién administrará la VM, las credenciales y las restauraciones. Acordar los criterios para habilitar acceso externo tras verificar autenticación, registro, horarios, agenda, comprobantes, persistencia y reserva duplicada.
