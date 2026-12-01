@@ -1,4 +1,3 @@
-```markdown
 # Engineering Review — OSCORP Medical (Proyecto Semestral)
 
 **Fecha:** 30/11/2026  
@@ -178,4 +177,3 @@ Solicitud preliminar de infraestructura para migrar **OSCORP Medical** desde el 
 
 
 
-```
