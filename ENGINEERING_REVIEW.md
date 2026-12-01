@@ -12,44 +12,36 @@
 
 ## MISIÓN 01 — Technical Assessment
 
-Revisión de la implementación técnica sobre el código fuente ubicado en `src/OSCORP.Web/` (ASP.NET Core MVC con .NET 8 y Entity Framework Core):
+Revisión del código fuente de OSCORP Medical en `src/OSCORP.Web/`. La aplicación utiliza ASP.NET Core MVC con .NET 8 y Entity Framework Core.
 
-### 1. Lógica de programación (Variables, condicionales o ciclos)
-* **Ubicación:** `src/OSCORP.Web/Services/AppointmentService.cs` (Líneas 18-24)
-* **Código seleccionado:**
+### 1. Lógica de programación
+
+En `ReserveAsync`, las condiciones comprueban que el horario exista, esté disponible y corresponda a hoy o a una fecha futura. La variable booleana `alreadyReserved` indica si ya hay una cita asociada a ese horario. Cada rechazo devuelve un mensaje antes de guardar la cita. [`AppointmentService.cs`](src/OSCORP.Web/Services/AppointmentService.cs#L18-L23)
+
 ```csharp
-if (schedule is null || schedule.Estado != "Disponible" || schedule.Fecha.Date < DateTime.Today)
-    return (false, "Ese horario ya no está disponible. Selecciona otro.", null);
+        if (schedule is null || schedule.Estado != "Disponible" || schedule.Fecha.Date < DateTime.Today)
+            return (false, "Ese horario ya no está disponible. Selecciona otro.", null);
 
-var alreadyReserved = await db.CitasMedicas.AnyAsync(c => c.IdHorario == scheduleId);
-if (alreadyReserved)
-    return (false, "Ese horario ya está ocupado. Selecciona otro.", null);
-
+        var alreadyReserved = await db.CitasMedicas.AnyAsync(c => c.IdHorario == scheduleId);
+        if (alreadyReserved)
+            return (false, "Ese horario ya está ocupado. Selecciona otro.", null);
 ```
-
-* **Explicación e importancia:** Evalúa mediante variables booleanas y condicionales (`if`) que el bloque de horario exista, tenga estado `"Disponible"`, no corresponda a una fecha pasada y no esté registrado previamente en `CitasMedicas`, evitando reservas duplicadas antes de confirmar la transacción.
 
 ### 2. Arreglos o colecciones
 
-* **Ubicación:** `src/OSCORP.Web/Data/OscorpDbContext.cs` y Controladores (`db.Horarios`, `db.CitasMedicas`)
-* **Código seleccionado:**
+El método `AvailableSchedules()` consulta el conjunto tipado `db.Horarios`, carga el médico, su usuario y su especialidad, y filtra los horarios disponibles desde hoy. Ordena por fecha y hora de inicio. `ToListAsync()` ejecuta la consulta y devuelve una `List<Horario>`, que el controlador entrega a la vista de reserva mediante `ViewBag.Horarios`. [`AppointmentsController.cs`](src/OSCORP.Web/Controllers/AppointmentsController.cs#L65-L69) [`Book.cshtml`](src/OSCORP.Web/Views/Appointments/Book.cshtml#L1-L2)
 
 ```csharp
-// Consulta y filtrado sobre las colecciones DbSet<T> mapeadas en Entity Framework Core:
-var schedule = await db.Horarios
-    .FirstOrDefaultAsync(h => h.IdHorario == scheduleId);
-
-var alreadyReserved = await db.CitasMedicas.AnyAsync(c => c.IdHorario == scheduleId);
-
+    private Task<List<Horario>> AvailableSchedules() =>
+        db.Horarios.Include(h => h.Doctor)!.ThenInclude(d => d!.Usuario)
+            .Include(h => h.Doctor)!.ThenInclude(d => d!.Especialidad)
+            .Where(h => h.Estado == "Disponible" && h.Fecha >= DateTime.Today)
+            .OrderBy(h => h.Fecha).ThenBy(h => h.HoraInicio).ToListAsync();
 ```
 
-* **Explicación e importancia:** El sistema utiliza colecciones tipadas (`DbSet<Horario>`, `DbSet<CitaMedica>`, `List<T>` en los ViewModels) para consultar, filtrar y proyectar conjuntos de médicos, especialidades y horarios disponibles desde SQL Server hacia las vistas del usuario.
-* **Mejora pendiente:** Incorporar paginación (`Skip`/`Take`) en los listados extensos de citas e historiales cuando crezca el volumen de registros.
+### 3. Programación orientada a objetos (POO)
 
-### 3. Programación Orientada a Objetos (POO)
-
-* **Ubicación:** `src/OSCORP.Web/Models/Doctor.cs` y `src/OSCORP.Web/Models/Paciente.cs`
-* **Código seleccionado:**
+`Doctor` modela una entidad mediante propiedades autoimplementadas con acceso público de lectura y escritura. `Usuario` y `Especialidad` son propiedades de navegación que representan asociaciones entre objetos. Entity Framework Core configura una relación uno a uno con `Usuario`, con `IdDoctor` como clave primaria y foránea, y una relación de muchos doctores a una especialidad mediante `IdEspecialidad`. [`Doctor.cs`](src/OSCORP.Web/Models/Doctor.cs#L1-L9) [`OscorpDbContext.cs`](src/OSCORP.Web/Data/OscorpDbContext.cs#L44-L52)
 
 ```csharp
 namespace OSCORP.Web.Models;
@@ -61,50 +53,95 @@ public class Doctor
     public Usuario? Usuario { get; set; }
     public Especialidad? Especialidad { get; set; }
 }
-
 ```
 
-* **Explicación e importancia:** Aplica encapsulamiento mediante propiedades autoimplementadas (`get; set;`) y composición de objetos (`Usuario?`, `Especialidad?`), vinculando los perfiles especializados de `Doctor` y `Paciente` con la entidad base `Usuario` sin duplicar datos personales ni credenciales.
+### 4. Formularios y eventos en ASP.NET Core MVC
 
-### 4. Formularios y eventos (Adaptación de Windows Forms a Entorno Web)
+La reserva se realiza en un formulario web Razor. Al pulsar **Confirmar reserva**, el navegador envía una solicitud HTTP POST a la acción `Book`. Los Tag Helpers `asp-for` vinculan los campos con `ReservaViewModel` y `asp-validation-for` muestra los errores de cada campo. [`Book.cshtml`](src/OSCORP.Web/Views/Appointments/Book.cshtml#L6-L20)
 
-* **Estado:** **Implementado mediante Vistas Razor (HTML5 + Bootstrap + Tag Helpers) y Controladores MVC** *(Nota: Al ser una aplicación web en ASP.NET Core MVC y no de escritorio en Windows Forms, los formularios y eventos se gestionan mediante Tag Helpers `asp-controller`/`asp-action` y peticiones HTTP `POST`/`GET`).*
-* **Ubicación:** `src/OSCORP.Web/Views/_ViewImports.cshtml` y Vistas de `Views/Account/` y `Views/Appointments/`
-* **Código seleccionado:**
-
-```html
-@using OSCORP.Web
-@using OSCORP.Web.Models
-@using OSCORP.Web.ViewModels
-@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
-
+```cshtml
+@model ReservaViewModel
+@* Se omite el encabezado de la vista. *@
+<form asp-action="Book" method="post">
+    <div asp-validation-summary="ModelOnly" class="validation"></div>
+    <label asp-for="IdHorario">Horario disponible</label>
+    <select asp-for="IdHorario">
+        <option value="">-- Selecciona un horario --</option>
+        @foreach (var h in horarios) {
+            <option value="@h.IdHorario">@h.Doctor?.Usuario?.Nombre · @h.Doctor?.Especialidad?.Nombre · @h.Fecha.ToString("dd/MM/yyyy") · @h.HoraInicio.ToString(@"hh\:mm") - @h.HoraFin.ToString(@"hh\:mm")</option>
+        }
+    </select>
+    <span asp-validation-for="IdHorario" class="validation"></span>
+    <label asp-for="MotivoConsulta">Motivo de consulta</label>
+    <textarea asp-for="MotivoConsulta" rows="3"></textarea>
+    <span asp-validation-for="MotivoConsulta" class="validation"></span>
+    <button class="button" type="submit">Confirmar reserva</button>
+</form>
 ```
 
-* **Explicación e importancia:** Habilita los *Tag Helpers* de ASP.NET Core MVC en todas las vistas Razor para enlazar fuertemente los formularios HTML con los `ViewModels` y disparar los eventos de envío hacia los controladores (`AccountController`, `AppointmentsController`).
-* **Mejora pendiente:** Reforzar la validación del lado del cliente con mensajes de retroalimentación inmediata antes del envío al servidor.
+El controlador carga los horarios al abrir el formulario. En el POST, verifica el token antifalsificación y comprueba `ModelState`. Si la entrada es inválida o el servicio rechaza la reserva, vuelve a mostrar el formulario con los horarios y el error. Si la reserva se confirma, guarda el mensaje en `TempData` y redirige al listado de citas. [`AppointmentsController.cs`](src/OSCORP.Web/Controllers/AppointmentsController.cs#L26-L52)
+
+```csharp
+    public async Task<IActionResult> Book()
+    {
+        ViewBag.Horarios = await AvailableSchedules();
+        return View(new ReservaViewModel());
+    }
+
+    [HttpPost, ValidateAntiForgeryToken]
+    public async Task<IActionResult> Book(ReservaViewModel model)
+    {
+        if (!ModelState.IsValid)
+        {
+            ViewBag.Horarios = await AvailableSchedules();
+            return View(model);
+        }
+
+        var patientId = int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+        var result = await appointments.ReserveAsync(patientId, model.IdHorario, model.MotivoConsulta);
+        if (!result.Ok)
+        {
+            ModelState.AddModelError("", result.Message);
+            ViewBag.Horarios = await AvailableSchedules();
+            return View(model);
+        }
+
+        TempData["Mensaje"] = $"{result.Message} Número de cita: {result.AppointmentId}.";
+        return RedirectToAction(nameof(Index));
+    }
+```
 
 ### 5. Integración de C# con SQL Server
 
-* **Ubicación:** `src/OSCORP.Web/Program.cs` (Líneas 10-12) y `src/OSCORP.Web/Services/AppointmentService.cs` (Líneas 12-38)
-* **Código seleccionado:**
+`Program.cs` registra `OscorpDbContext` con el proveedor de SQL Server y la cadena de conexión `OscorpConnection`. [`Program.cs`](src/OSCORP.Web/Program.cs#L9-L10)
 
 ```csharp
-// Registro del contexto SQL Server en Program.cs:
 builder.Services.AddDbContext<OscorpDbContext>(options =>
-    options.UseSqlServer(
-        builder.Configuration.GetConnectionString("OscorpConnection")));
-
-// Ejecución transaccional en AppointmentService.cs:
-await using var transaction = await db.Database.BeginTransactionAsync(
-    System.Data.IsolationLevel.Serializable);
-// ...
-db.CitasMedicas.Add(appointment);
-await db.SaveChangesAsync();
-await transaction.CommitAsync();
-
+    options.UseSqlServer(builder.Configuration.GetConnectionString("OscorpConnection")));
 ```
 
-* **Explicación e importancia:** Conecta ASP.NET Core con SQL Server (`OscorpConnection`) mediante Entity Framework Core y ejecuta las reservas dentro de una transacción con nivel de aislamiento `Serializable`, garantizando integridad total al actualizar el estado del horario y guardar la cita médica.
+`ReserveAsync` inicia una transacción con aislamiento `Serializable` antes de consultar el horario. Tras validar la disponibilidad, cambia su estado a `Ocupado`, agrega la cita con estado `Pendiente`, guarda ambos cambios con `SaveChangesAsync()` y confirma la transacción. [`AppointmentService.cs`](src/OSCORP.Web/Services/AppointmentService.cs#L12-L38)
+
+```csharp
+        await using var transaction = await db.Database.BeginTransactionAsync(
+            System.Data.IsolationLevel.Serializable);
+
+        // Se omiten las consultas y validaciones de disponibilidad.
+        schedule.Estado = "Ocupado";
+        var appointment = new CitaMedica
+        {
+            IdPaciente = patientId,
+            IdHorario = schedule.IdHorario,
+            Fecha = schedule.Fecha.Date,
+            Hora = schedule.HoraInicio,
+            MotivoConsulta = reason.Trim(),
+            Estado = "Pendiente"
+        };
+
+        db.CitasMedicas.Add(appointment);
+        await db.SaveChangesAsync();
+        await transaction.CommitAsync();
+```
 
 ---
 
