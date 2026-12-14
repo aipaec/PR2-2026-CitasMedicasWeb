@@ -7,8 +7,9 @@ public class RegisterViewModel
     [Required, StringLength(100)]
     public string Nombre { get; set; } = "";
 
-    [Required, EmailAddress, StringLength(100)]
-    public string Correo { get; set; } = "";
+    [Required, StringLength(30, MinimumLength = 4)]
+    [RegularExpression(@"^[a-zA-Z0-9._-]+$", ErrorMessage = "Usa solo letras, números, punto, guion o guion bajo.")]
+    public string Usuario { get; set; } = "";
 
     [Required, MinLength(8), DataType(DataType.Password)]
     public string Contrasena { get; set; } = "";
