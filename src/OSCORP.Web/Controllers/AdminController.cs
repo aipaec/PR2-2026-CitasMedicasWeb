@@ -5,11 +5,12 @@ using Microsoft.EntityFrameworkCore;
 using OSCORP.Web.Data;
 using OSCORP.Web.Models;
 using OSCORP.Web.ViewModels;
+using OSCORP.Web.Services;
 
 namespace OSCORP.Web.Controllers;
 
 [Authorize(Roles = "Administrador")]
-public class AdminController(OscorpDbContext db) : Controller
+public class AdminController(OscorpDbContext db, PasswordService passwords) : Controller
 {
     public async Task<IActionResult> Index()
     {
@@ -72,6 +73,73 @@ public class AdminController(OscorpDbContext db) : Controller
         await db.SaveChangesAsync();
         TempData["Mensaje"] = "Horario creado correctamente.";
         return RedirectToAction(nameof(Schedules));
+    }
+
+    [HttpGet]
+    public async Task<IActionResult> CreateDoctor()
+    {
+        await LoadSpecialities();
+        return View(new CreateDoctorViewModel());
+    }
+
+    [HttpPost, ValidateAntiForgeryToken]
+    public async Task<IActionResult> CreateDoctor(CreateDoctorViewModel model)
+    {
+        var usuario = model.Usuario.Trim().ToLowerInvariant();
+
+        if (ModelState.IsValid && await db.Usuarios.AnyAsync(u => u.Correo == usuario))
+            ModelState.AddModelError(nameof(model.Usuario), "Ese nombre de usuario ya está registrado.");
+
+        var especialidadExiste = await db.Especialidades.AnyAsync(e => e.IdEspecialidad == model.IdEspecialidad);
+        if (!especialidadExiste)
+            ModelState.AddModelError(nameof(model.IdEspecialidad), "Selecciona una especialidad existente.");
+
+        if (!ModelState.IsValid)
+        {
+            await LoadSpecialities();
+            return View(model);
+        }
+
+        await using var transaction = await db.Database.BeginTransactionAsync();
+        try
+        {
+            var user = new Usuario
+            {
+                Nombre = model.Nombre.Trim(),
+                Correo = usuario,
+                Contrasena = passwords.Hash(model.Contrasena),
+                TipoUsuario = "Doctor"
+            };
+
+            db.Usuarios.Add(user);
+            await db.SaveChangesAsync();
+
+            db.Doctores.Add(new Doctor
+            {
+                IdDoctor = user.IdUsuario,
+                IdEspecialidad = model.IdEspecialidad
+            });
+            await db.SaveChangesAsync();
+
+            await transaction.CommitAsync();
+            TempData["Mensaje"] = "Médico registrado correctamente. Ya puede iniciar sesión con su usuario y contraseña inicial.";
+            return RedirectToAction(nameof(Index));
+        }
+        catch (DbUpdateException)
+        {
+            await transaction.RollbackAsync();
+            ModelState.AddModelError("", "No se pudo crear el médico. Comprueba que el usuario no esté registrado y que la especialidad siga disponible.");
+            await LoadSpecialities();
+            return View(model);
+        }
+    }
+
+    private async Task LoadSpecialities()
+    {
+        var specialities = await db.Especialidades.OrderBy(e => e.Nombre).ToListAsync();
+        ViewBag.Especialidades = specialities
+            .Select(e => new SelectListItem(e.Nombre, e.IdEspecialidad.ToString()))
+            .ToList();
     }
 
     private async Task LoadDoctors()
