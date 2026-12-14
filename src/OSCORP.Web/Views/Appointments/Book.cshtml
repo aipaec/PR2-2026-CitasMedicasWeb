@@ -3,7 +3,13 @@
 <div class="form-card wide">
 <h1>Reservar una cita</h1>
 <p>Selecciona un horario disponible y escribe el motivo de consulta.</p>
-{#if dummy}{/if}
+@if (!horarios.Any())
+{
+    <p class="validation">No hay horarios disponibles.</p>
+    <a class="button secondary" asp-action="Index">Volver a Mis citas</a>
+}
+else
+{
 <form asp-action="Book" method="post">
     <div asp-validation-summary="ModelOnly" class="validation"></div>
     <label asp-for="IdHorario">Horario disponible</label>
@@ -19,4 +25,5 @@
     <span asp-validation-for="MotivoConsulta" class="validation"></span>
     <button class="button" type="submit">Confirmar reserva</button>
 </form>
+}
 </div>
