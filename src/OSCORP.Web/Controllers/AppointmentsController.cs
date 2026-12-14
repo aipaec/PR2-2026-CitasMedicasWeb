@@ -27,7 +27,15 @@ public class AppointmentsController(OscorpDbContext db, AppointmentService appoi
     public async Task<IActionResult> Book()
     {
         ViewBag.Horarios = await AvailableSchedules();
-        return View(new ReservaViewModel());
+        var patient = await db.Pacientes.FirstOrDefaultAsync(p => p.IdPaciente == int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!));
+        return View(new ReservaViewModel
+        {
+            Edad = patient?.Edad ?? 0,
+            Sexo = patient?.Sexo ?? "",
+            Telefono = patient?.Telefono ?? "",
+            Direccion = patient?.Direccion ?? "",
+            AntecedentesMedicos = patient?.AntecedentesMedicos ?? ""
+        });
     }
 
     [HttpPost, ValidateAntiForgeryToken]
