@@ -14,7 +14,16 @@ namespace OSCORP.Web.Controllers;
 public class AccountController(OscorpDbContext db, PasswordService passwords) : Controller
 {
     [AllowAnonymous]
-    public IActionResult Login() => View();
+    public IActionResult Login()
+    {
+        if (User.Identity?.IsAuthenticated == true)
+        {
+            if (User.IsInRole("Administrador")) return RedirectToAction("Index", "Admin");
+            if (User.IsInRole("Doctor")) return RedirectToAction("Index", "Doctor");
+            if (User.IsInRole("Paciente")) return RedirectToAction("Index", "Appointments");
+        }
+        return View();
+    }
 
     [HttpPost, AllowAnonymous, ValidateAntiForgeryToken]
     public async Task<IActionResult> Login(LoginViewModel model)
@@ -24,7 +33,7 @@ public class AccountController(OscorpDbContext db, PasswordService passwords) : 
         // The database column is still named "correo" for compatibility,
         // but patient accounts use it as a local username, not an email.
         var usuario = model.Usuario.Trim().ToLowerInvariant();
-        var user = await db.Usuarios.SingleOrDefaultAsync(u => u.Correo == usuario);
+        var user = await db.Usuarios.SingleOrDefaultAsync(u => u.Correo.ToLower() == usuario);
         if (user is null || !passwords.Verify(user.Contrasena, model.Contrasena, out var upgrade))
         {
             ModelState.AddModelError("", "Usuario o contraseña incorrectos.");
@@ -55,11 +64,12 @@ public class AccountController(OscorpDbContext db, PasswordService passwords) : 
     }
 
     [AllowAnonymous]
-    public IActionResult Register() => View();
+    public IActionResult Register() => User.Identity?.IsAuthenticated == true ? RedirectToAction(nameof(Login)) : View();
 
     [HttpPost, AllowAnonymous, ValidateAntiForgeryToken]
     public async Task<IActionResult> Register(RegisterViewModel model)
     {
+        if (User.Identity?.IsAuthenticated == true) return Forbid();
         if (!ModelState.IsValid) return View(model);
 
         var usuario = model.Usuario.Trim().ToLowerInvariant();
@@ -102,7 +112,7 @@ public class AccountController(OscorpDbContext db, PasswordService passwords) : 
         return RedirectToAction(nameof(Login));
     }
 
-    [Authorize]
+    [HttpPost, Authorize, ValidateAntiForgeryToken]
     public async Task<IActionResult> Logout()
     {
         await HttpContext.SignOutAsync();
