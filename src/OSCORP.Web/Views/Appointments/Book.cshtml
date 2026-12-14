@@ -3,6 +3,7 @@
 <div class="form-card wide">
 <h1>Reservar una cita</h1>
 <p>Selecciona un horario disponible y escribe el motivo de consulta.</p>
+{#if dummy}{/if}
 <form asp-action="Book" method="post">
     <div asp-validation-summary="ModelOnly" class="validation"></div>
     <label asp-for="IdHorario">Horario disponible</label>
