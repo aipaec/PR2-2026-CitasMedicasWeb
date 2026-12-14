@@ -39,6 +39,11 @@ public class OscorpDbContext(DbContextOptions<OscorpDbContext> options) : DbCont
             e.ToTable("pacientes");
             e.HasKey(x => x.IdPaciente);
             e.Property(x => x.IdPaciente).HasColumnName("id_paciente");
+            e.Property(x => x.Sexo).HasColumnName("sexo").HasMaxLength(20);
+            e.Property(x => x.Edad).HasColumnName("edad");
+            e.Property(x => x.Telefono).HasColumnName("telefono").HasMaxLength(30);
+            e.Property(x => x.Direccion).HasColumnName("direccion").HasMaxLength(180);
+            e.Property(x => x.AntecedentesMedicos).HasColumnName("antecedentes_medicos").HasMaxLength(1000);
             e.HasOne(x => x.Usuario).WithOne().HasForeignKey<Paciente>(x => x.IdPaciente);
         });
         modelBuilder.Entity<Doctor>(e =>
@@ -72,6 +77,9 @@ public class OscorpDbContext(DbContextOptions<OscorpDbContext> options) : DbCont
             e.Property(x => x.Fecha).HasColumnName("fecha").HasColumnType("date");
             e.Property(x => x.Hora).HasColumnName("hora");
             e.Property(x => x.MotivoConsulta).HasColumnName("motivo_consulta").HasMaxLength(255);
+            e.Property(x => x.Sintomas).HasColumnName("sintomas").HasMaxLength(1000);
+            e.Property(x => x.Alergias).HasColumnName("alergias").HasMaxLength(500);
+            e.Property(x => x.MedicamentosActuales).HasColumnName("medicamentos_actuales").HasMaxLength(500);
             e.Property(x => x.Estado).HasColumnName("estado").HasMaxLength(20);
             e.HasIndex(x => x.IdHorario).IsUnique();
             e.HasOne(x => x.Paciente).WithMany().HasForeignKey(x => x.IdPaciente);
