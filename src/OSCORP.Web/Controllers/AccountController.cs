@@ -73,7 +73,7 @@ public class AccountController(OscorpDbContext db, PasswordService passwords) : 
         if (!ModelState.IsValid) return View(model);
 
         var usuario = model.Usuario.Trim().ToLowerInvariant();
-        if (await db.Usuarios.AnyAsync(u => u.Correo == usuario))
+        if (await db.Usuarios.AnyAsync(u => u.Correo.ToLower() == usuario))
         {
             ModelState.AddModelError(nameof(model.Usuario), "Ese nombre de usuario ya está en uso. Elige otro.");
             return View(model);
