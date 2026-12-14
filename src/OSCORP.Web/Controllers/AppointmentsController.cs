@@ -66,5 +66,6 @@ public class AppointmentsController(OscorpDbContext db, AppointmentService appoi
         db.Horarios.Include(h => h.Doctor)!.ThenInclude(d => d!.Usuario)
             .Include(h => h.Doctor)!.ThenInclude(d => d!.Especialidad)
             .Where(h => h.Estado == "Disponible" && h.Fecha >= DateTime.Today)
+            .Where(h => h.Fecha > DateTime.Today || h.HoraInicio > DateTime.Now.TimeOfDay)
             .OrderBy(h => h.Fecha).ThenBy(h => h.HoraInicio).ToListAsync();
 }
