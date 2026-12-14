@@ -16,7 +16,7 @@
             @if (User.IsInRole("Paciente")) { <a asp-controller="Appointments" asp-action="Index">Mis citas</a> }
             @if (User.IsInRole("Doctor")) { <a asp-controller="Doctor" asp-action="Index">Agenda</a> }
             @if (User.IsInRole("Administrador")) { <a asp-controller="Admin" asp-action="Index">Administración</a> }
-            <a asp-controller="Account" asp-action="Logout">Cerrar sesión</a>
+            <form asp-controller="Account" asp-action="Logout" method="post" class="logout-form"><button type="submit" class="nav-logout">Cerrar sesión / Cambiar cuenta</button></form>
         }
         else
         {
