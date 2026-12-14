@@ -52,6 +52,7 @@ public class OscorpDbContext(DbContextOptions<OscorpDbContext> options) : DbCont
             e.HasKey(x => x.IdDoctor);
             e.Property(x => x.IdDoctor).HasColumnName("id_doctor");
             e.Property(x => x.IdEspecialidad).HasColumnName("id_especialidad");
+            e.Property(x => x.Aprobado).HasColumnName("aprobado");
             e.HasOne(x => x.Usuario).WithOne().HasForeignKey<Doctor>(x => x.IdDoctor);
             e.HasOne(x => x.Especialidad).WithMany().HasForeignKey(x => x.IdEspecialidad);
         });
@@ -72,6 +73,8 @@ public class OscorpDbContext(DbContextOptions<OscorpDbContext> options) : DbCont
             e.ToTable("citas_medicas");
             e.HasKey(x => x.IdCita);
             e.Property(x => x.IdCita).HasColumnName("id_cita");
+            e.Property(x => x.AntecedentesRegistrados).HasColumnName("antecedentes_registrados").HasMaxLength(1000);
+            e.Property(x => x.MedicamentosRegistrados).HasColumnName("medicamentos_registrados").HasMaxLength(1000);
             e.Property(x => x.IdPaciente).HasColumnName("id_paciente");
             e.Property(x => x.IdHorario).HasColumnName("id_horario");
             e.Property(x => x.Fecha).HasColumnName("fecha").HasColumnType("date");

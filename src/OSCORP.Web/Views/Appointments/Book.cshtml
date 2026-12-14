@@ -10,6 +10,10 @@
 }
 else
 {
+@if (!horarios.Any(h => h.Estado == "Disponible"))
+{
+    <p>Todos los horarios publicados están reservados. Vuelve a consultar más adelante.</p>
+}
 <form asp-action="Book" method="post">
     <div asp-validation-summary="ModelOnly" class="validation"></div>
     <h2>Horario médico</h2>
@@ -17,13 +21,14 @@ else
     <select asp-for="IdHorario">
         <option value="">-- Selecciona un horario --</option>
         @foreach (var h in horarios) {
-            <option value="@h.IdHorario">@h.Doctor?.Usuario?.Nombre · @h.Doctor?.Especialidad?.Nombre · @h.Fecha.ToString("dd/MM/yyyy") · @h.HoraInicio.ToString(@"hh\:mm") - @h.HoraFin.ToString(@"hh\:mm")</option>
+            <option value="@h.IdHorario" disabled="@(h.Estado != "Disponible")">@h.Doctor?.Usuario?.Nombre · @h.Doctor?.Especialidad?.Nombre · @h.Fecha.ToString("dd/MM/yyyy") · @h.HoraInicio.ToString(@"hh\:mm") - @h.HoraFin.ToString(@"hh\:mm") @(h.Estado == "Ocupado" ? "(Reservado)" : "")</option>
         }
     </select>
     <span asp-validation-for="IdHorario" class="validation"></span>
 
     <h2>Datos del paciente</h2>
-    <p>Nombre: <strong>@User.Identity?.Name</strong> (tomado de tu cuenta)</p>
+    <label for="nombrePaciente">Nombre completo</label>
+    <input id="nombrePaciente" value="@User.Identity?.Name" readonly />
     <label asp-for="Edad">Edad</label><input asp-for="Edad" type="number" min="1" max="120" />
     <span asp-validation-for="Edad" class="validation"></span>
     <label asp-for="Sexo">Sexo</label>
@@ -41,7 +46,7 @@ else
     <label asp-for="MedicamentosActuales">Medicamentos que utiliza (opcional)</label><textarea asp-for="MedicamentosActuales" rows="2"></textarea>
     <label asp-for="AntecedentesMedicos">Antecedentes médicos importantes (opcional)</label><textarea asp-for="AntecedentesMedicos" rows="3"></textarea>
     <p class="muted">Estos datos serán visibles para el médico que atienda la cita. Comparte solo información necesaria para tu atención.</p>
-    <button class="button" type="submit">Confirmar reserva</button>
+    <button class="button" type="submit" disabled="@(!horarios.Any(h => h.Estado == "Disponible"))">Confirmar reserva</button>
 </form>
 }
 </div>

@@ -15,7 +15,10 @@ public class AdminController(OscorpDbContext db, PasswordService passwords) : Co
     public async Task<IActionResult> Index()
     {
         ViewBag.Pacientes = await db.Pacientes.CountAsync();
-        ViewBag.Doctores = await db.Doctores.CountAsync();
+        ViewBag.Doctores = await db.Doctores.CountAsync(d => d.Aprobado);
+        ViewBag.Solicitudes = await db.Doctores.Where(d => !d.Aprobado)
+            .Include(d => d.Usuario).Include(d => d.Especialidad)
+            .OrderBy(d => d.Usuario!.Nombre).ToListAsync();
         ViewBag.Citas = await db.CitasMedicas.CountAsync();
         ViewBag.Horarios = await db.Horarios.CountAsync();
         return View();
@@ -43,7 +46,7 @@ public class AdminController(OscorpDbContext db, PasswordService passwords) : Co
         if (model.HoraFin <= model.HoraInicio)
             ModelState.AddModelError(nameof(model.HoraFin), "La hora final debe ser posterior a la hora inicial.");
 
-        var doctorExists = await db.Doctores.AnyAsync(d => d.IdDoctor == model.IdDoctor);
+        var doctorExists = await db.Doctores.AnyAsync(d => d.IdDoctor == model.IdDoctor && d.Aprobado);
         if (!doctorExists)
             ModelState.AddModelError(nameof(model.IdDoctor), "Selecciona un doctor válido.");
 
@@ -134,6 +137,62 @@ public class AdminController(OscorpDbContext db, PasswordService passwords) : Co
         }
     }
 
+    [HttpGet]
+    public async Task<IActionResult> Doctors() =>
+        View(await db.Doctores.Include(d => d.Usuario).Include(d => d.Especialidad)
+            .OrderBy(d => d.Usuario!.Nombre).ToListAsync());
+
+    [HttpGet]
+    public async Task<IActionResult> EditDoctor(int id)
+    {
+        var doctor = await db.Doctores.Include(d => d.Usuario)
+            .SingleOrDefaultAsync(d => d.IdDoctor == id);
+        if (doctor?.Usuario is null) return NotFound();
+
+        ViewBag.DoctorId = id;
+        await LoadSpecialities();
+        return View(new EditDoctorViewModel
+        {
+            Nombre = doctor.Usuario.Nombre,
+            IdEspecialidad = doctor.IdEspecialidad
+        });
+    }
+
+    [HttpPost, ValidateAntiForgeryToken]
+    public async Task<IActionResult> EditDoctor(int id, EditDoctorViewModel model)
+    {
+        var doctor = await db.Doctores.Include(d => d.Usuario)
+            .SingleOrDefaultAsync(d => d.IdDoctor == id);
+        if (doctor?.Usuario is null) return NotFound();
+
+        if (ModelState.IsValid && !await db.Especialidades.AnyAsync(e => e.IdEspecialidad == model.IdEspecialidad))
+            ModelState.AddModelError(nameof(model.IdEspecialidad), "Selecciona una especialidad existente.");
+
+        if (!ModelState.IsValid)
+        {
+            ViewBag.DoctorId = id;
+            await LoadSpecialities();
+            return View(model);
+        }
+
+        doctor.Usuario.Nombre = model.Nombre.Trim();
+        doctor.IdEspecialidad = model.IdEspecialidad;
+        await db.SaveChangesAsync();
+        TempData["Mensaje"] = "Datos del médico actualizados.";
+        return RedirectToAction(nameof(Doctors));
+    }
+
+    [HttpPost, ValidateAntiForgeryToken]
+    public async Task<IActionResult> ApproveDoctor(int id)
+    {
+        var doctor = await db.Doctores.FindAsync(id);
+        if (doctor is null) return NotFound();
+        doctor.Aprobado = true;
+        await db.SaveChangesAsync();
+        TempData["Mensaje"] = "Cuenta médica habilitada.";
+        return RedirectToAction(nameof(Index));
+    }
+
     private async Task LoadSpecialities()
     {
         var specialities = await db.Especialidades.OrderBy(e => e.Nombre).ToListAsync();
@@ -144,7 +203,7 @@ public class AdminController(OscorpDbContext db, PasswordService passwords) : Co
 
     private async Task LoadDoctors()
     {
-        var doctors = await db.Doctores.Include(d => d.Usuario)
+        var doctors = await db.Doctores.Where(d => d.Aprobado).Include(d => d.Usuario)
             .OrderBy(d => d.Usuario!.Nombre).ToListAsync();
         ViewBag.Doctores = doctors.Select(d => new SelectListItem(d.Usuario?.Nombre ?? $"Doctor {d.IdDoctor}", d.IdDoctor.ToString())).ToList();
     }

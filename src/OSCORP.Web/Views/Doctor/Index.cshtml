@@ -13,14 +13,14 @@ else {
 }
 </tbody></table>
 }
-<h2>Citas reservadas</h2>
+<h2>Citas reservadas (@Model.Count())</h2>
 @if (!Model.Any()) { <p>Todavía no tienes citas reservadas.</p> }
 else {
-<table><thead><tr><th>Fecha</th><th>Hora</th><th>Paciente</th><th>Edad</th><th>Sexo</th><th>Teléfono</th><th>Motivo</th><th>Síntomas</th><th>Alergias</th><th>Medicamentos</th><th>Antecedentes</th><th>Estado</th></tr></thead><tbody>
+<table><thead><tr><th>Fecha</th><th>Hora</th><th>Paciente</th><th>Edad</th><th>Sexo</th><th>Teléfono</th><th>Motivo</th><th>Síntomas</th><th>Alergias</th><th>Medicamentos</th><th>Antecedentes</th><th>Estado</th><th>Notas</th></tr></thead><tbody>
 @foreach (var c in Model) {
 <tr><td>@c.Fecha.ToString("dd/MM/yyyy")</td><td>@c.Hora.ToString(@"hh\:mm")</td>
 <td>@c.Paciente?.Usuario?.Nombre</td><td>@c.Paciente?.Edad</td><td>@c.Paciente?.Sexo</td><td>@c.Paciente?.Telefono</td>
-<td>@c.MotivoConsulta</td><td>@c.Sintomas</td><td>@c.Alergias</td><td>@c.MedicamentosActuales</td><td>@c.Paciente?.AntecedentesMedicos</td><td>@c.Estado</td></tr>
+<td>@c.MotivoConsulta</td><td>@c.Sintomas</td><td>@c.Alergias</td><td>@c.MedicamentosActuales</td><td>@c.Paciente?.AntecedentesMedicos</td><td>@c.Estado</td><td><a asp-action="ClinicalNotes" asp-route-id="@c.IdCita">Editar notas</a></td></tr>
 }
 </tbody></table>
 }

@@ -61,4 +61,40 @@ public class DoctorController(OscorpDbContext db) : Controller
         TempData["Mensaje"] = "Tu horario libre quedó publicado para los pacientes.";
         return RedirectToAction(nameof(Index));
     }
+
+    [HttpGet]
+    public async Task<IActionResult> ClinicalNotes(int id)
+    {
+        var appointment = await FindAppointment(id);
+        if (appointment is null) return NotFound();
+
+        ViewBag.AppointmentId = id;
+        return View(new ClinicalNotesViewModel
+        {
+            Antecedentes = appointment.AntecedentesRegistrados,
+            Medicamentos = appointment.MedicamentosRegistrados
+        });
+    }
+
+    [HttpPost, ValidateAntiForgeryToken]
+    public async Task<IActionResult> ClinicalNotes(int id, ClinicalNotesViewModel model)
+    {
+        var appointment = await FindAppointment(id);
+        if (appointment is null) return NotFound();
+
+        if (!ModelState.IsValid)
+        {
+            ViewBag.AppointmentId = id;
+            return View(model);
+        }
+
+        appointment.AntecedentesRegistrados = model.Antecedentes?.Trim();
+        appointment.MedicamentosRegistrados = model.Medicamentos?.Trim();
+        await db.SaveChangesAsync();
+        TempData["Mensaje"] = "Notas de la cita guardadas.";
+        return RedirectToAction(nameof(Index));
+    }
+
+    private Task<CitaMedica?> FindAppointment(int id) =>
+        db.CitasMedicas.SingleOrDefaultAsync(c => c.IdCita == id && c.Horario!.IdDoctor == DoctorId);
 }

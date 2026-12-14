@@ -56,7 +56,6 @@ public class AppointmentsController(OscorpDbContext db, AppointmentService appoi
         patient.Telefono = model.Telefono.Trim();
         patient.Direccion = model.Direccion?.Trim();
         patient.AntecedentesMedicos = model.AntecedentesMedicos?.Trim();
-        await db.SaveChangesAsync();
 
         var result = await appointments.ReserveAsync(patientId, model.IdHorario, model.MotivoConsulta,
             model.Sintomas, model.Alergias, model.MedicamentosActuales);
@@ -83,9 +82,10 @@ public class AppointmentsController(OscorpDbContext db, AppointmentService appoi
     }
 
     private Task<List<Horario>> AvailableSchedules() =>
-        db.Horarios.Include(h => h.Doctor)!.ThenInclude(d => d!.Usuario)
+        db.Horarios.AsNoTracking().Include(h => h.Doctor)!.ThenInclude(d => d!.Usuario)
             .Include(h => h.Doctor)!.ThenInclude(d => d!.Especialidad)
-            .Where(h => h.Estado == "Disponible" && h.Fecha >= DateTime.Today)
+            .Where(h => h.Doctor!.Aprobado && h.Fecha >= DateTime.Today &&
+                (h.Estado == "Disponible" || h.Estado == "Ocupado"))
             .Where(h => h.Fecha > DateTime.Today || h.HoraInicio > DateTime.Now.TimeOfDay)
             .OrderBy(h => h.Fecha).ThenBy(h => h.HoraInicio).ToListAsync();
 }

@@ -1,0 +1,29 @@
+@model IEnumerable<Doctor>
+@{ ViewData["Title"] = "Médicos"; }
+<div class="page-heading">
+    <h1>Médicos</h1>
+    <a asp-action="CreateDoctor" class="button">Dar de alta a un médico</a>
+</div>
+@if (!Model.Any())
+{
+    <p>Aún no hay médicos registrados.</p>
+}
+else
+{
+    <table>
+        <thead><tr><th>Nombre</th><th>Usuario</th><th>Especialidad</th><th>Estado</th><th>Acciones</th></tr></thead>
+        <tbody>
+        @foreach (var doctor in Model)
+        {
+            <tr>
+                <td>@doctor.Usuario?.Nombre</td>
+                <td>@doctor.Usuario?.Correo</td>
+                <td>@doctor.Especialidad?.Nombre</td>
+                <td>@(doctor.Aprobado ? "Habilitado" : "Pendiente")</td>
+                <td><a asp-action="EditDoctor" asp-route-id="@doctor.IdDoctor">Editar</a></td>
+            </tr>
+        }
+        </tbody>
+    </table>
+}
+<a asp-action="Index">Volver a Administración</a>

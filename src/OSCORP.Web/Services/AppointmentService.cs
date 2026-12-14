@@ -15,7 +15,7 @@ public class AppointmentService(OscorpDbContext db)
         {
 
         var schedule = await db.Horarios
-            .FirstOrDefaultAsync(h => h.IdHorario == scheduleId);
+            .FirstOrDefaultAsync(h => h.IdHorario == scheduleId && h.Doctor!.Aprobado);
 
         if (schedule is null || schedule.Estado != "Disponible" || schedule.Fecha.Date.Add(schedule.HoraInicio) <= DateTime.Now)
             {

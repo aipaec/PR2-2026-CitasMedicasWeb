@@ -1,0 +1,19 @@
+@model EditDoctorViewModel
+@using Microsoft.AspNetCore.Mvc.Rendering
+@{ ViewData["Title"] = "Editar médico"; }
+<div class="form-card">
+    <h1>Editar médico</h1>
+    <form asp-action="EditDoctor" asp-route-id="@ViewBag.DoctorId" method="post">
+        <div asp-validation-summary="ModelOnly" class="validation"></div>
+        <label asp-for="Nombre">Nombre completo</label>
+        <input asp-for="Nombre" />
+        <span asp-validation-for="Nombre" class="validation"></span>
+        <label asp-for="IdEspecialidad">Especialidad</label>
+        <select asp-for="IdEspecialidad" asp-items="(IEnumerable<SelectListItem>)ViewBag.Especialidades">
+            <option value="">Selecciona una especialidad</option>
+        </select>
+        <span asp-validation-for="IdEspecialidad" class="validation"></span>
+        <button class="button" type="submit">Guardar cambios</button>
+        <a asp-action="Doctors" class="button secondary">Cancelar</a>
+    </form>
+</div>

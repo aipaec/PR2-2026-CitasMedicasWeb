@@ -1,0 +1,31 @@
+@model CreateDoctorViewModel
+@using Microsoft.AspNetCore.Mvc.Rendering
+@{ ViewData["Title"] = "Registro de médico"; }
+<div class="form-card">
+    <h1>Registro de médico</h1>
+    <p>Podrás abrir tu agenda cuando administración apruebe tu cuenta.</p>
+    <form asp-action="RegisterDoctor" method="post">
+        <div asp-validation-summary="ModelOnly" class="validation"></div>
+
+        <label asp-for="Nombre">Nombre completo</label>
+        <input asp-for="Nombre" autocomplete="name" />
+        <span asp-validation-for="Nombre" class="validation"></span>
+
+        <label asp-for="Usuario">Nombre de usuario</label>
+        <input asp-for="Usuario" autocomplete="off" placeholder="Ej. dra.maria" />
+        <span asp-validation-for="Usuario" class="validation"></span>
+
+        <label asp-for="Contrasena">Contraseña inicial (mínimo 8 caracteres)</label>
+        <input asp-for="Contrasena" autocomplete="new-password" />
+        <span asp-validation-for="Contrasena" class="validation"></span>
+
+        <label asp-for="IdEspecialidad">Especialidad</label>
+        <select asp-for="IdEspecialidad" asp-items="(IEnumerable<SelectListItem>)ViewBag.Especialidades">
+            <option value="0">Selecciona una especialidad</option>
+        </select>
+        <span asp-validation-for="IdEspecialidad" class="validation"></span>
+
+        <button class="button" type="submit">Enviar solicitud</button>
+        <a class="button secondary" asp-controller="Home" asp-action="Index">Cancelar</a>
+    </form>
+</div>

@@ -45,3 +45,13 @@ IF NOT EXISTS (SELECT 1 FROM dbo.especialidades WHERE nombre = 'Psiquiatría')
 IF NOT EXISTS (SELECT 1 FROM dbo.especialidades WHERE nombre = 'Odontología')
     INSERT INTO dbo.especialidades(nombre, descripcion) VALUES ('Odontología', 'Salud bucal y dental');
 GO
+
+IF COL_LENGTH('dbo.doctores', 'aprobado') IS NULL
+    ALTER TABLE dbo.doctores ADD aprobado BIT NOT NULL CONSTRAINT DF_doctores_aprobado DEFAULT (1);
+GO
+
+IF COL_LENGTH('dbo.citas_medicas', 'antecedentes_registrados') IS NULL
+    ALTER TABLE dbo.citas_medicas ADD antecedentes_registrados NVARCHAR(1000) NULL;
+IF COL_LENGTH('dbo.citas_medicas', 'medicamentos_registrados') IS NULL
+    ALTER TABLE dbo.citas_medicas ADD medicamentos_registrados NVARCHAR(1000) NULL;
+GO

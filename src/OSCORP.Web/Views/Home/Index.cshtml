@@ -1,19 +1,25 @@
-@{
-    ViewData["Title"] = "Inicio";
-}
-<section class="hero">
-    <p class="eyebrow">AGENDA MÉDICA EN LÍNEA</p>
-    <h1>Tu salud, organizada en un solo lugar.</h1>
-    <p>Consulta horarios disponibles y reserva una cita médica sin hacer filas.</p>
-    <div class="actions">
-        <div>
-            <h2>Soy paciente</h2>
-            <a class="button" asp-controller="Account" asp-action="Register">Crear cuenta de paciente</a>
+@{ ViewData["Title"] = "Inicio"; }
+<section class="hero access-hero">
+    <h1>Agenda médica en línea</h1>
+    <p>Reserva una cita o consulta la agenda de tu consultorio.</p>
+    @if (User.Identity?.IsAuthenticated == true)
+    {
+        <a class="button" asp-controller="Account" asp-action="Login">Ir a mi panel</a>
+    }
+    else
+    {
+        <div class="access-grid">
+            <section class="access-card">
+                <h2>Soy paciente</h2>
+                <p>Reserva citas y consulta tus comprobantes.</p>
+                <a class="button" asp-controller="Account" asp-action="Register">Registrarme como paciente</a>
+            </section>
+            <section class="access-card">
+                <h2>Soy médico</h2>
+                <p>Solicita el alta para consultar tu agenda médica.</p>
+                <a class="button secondary" asp-controller="Account" asp-action="RegisterDoctor">Registrarme como médico</a>
+            </section>
         </div>
-        <div>
-            <h2>Soy médico</h2>
-            <a class="button secondary" asp-controller="Account" asp-action="Login">Iniciar sesión</a>
-            <p>Solicita tus credenciales al administrador.</p>
-        </div>
-    </div>
+        <p>¿Ya tienes cuenta? <a asp-controller="Account" asp-action="Login">Inicia sesión</a>.</p>
+    }
 </section>

@@ -11,7 +11,7 @@ using OSCORP.Web.ViewModels;
 
 namespace OSCORP.Web.Controllers;
 
-public class AccountController(OscorpDbContext db, PasswordService passwords) : Controller
+public class AccountController(OscorpDbContext db, PasswordService passwords, ILogger<AccountController> logger) : Controller
 {
     [AllowAnonymous]
     public IActionResult Login()
@@ -37,6 +37,13 @@ public class AccountController(OscorpDbContext db, PasswordService passwords) : 
         if (user is null || !passwords.Verify(user.Contrasena, model.Contrasena, out var upgrade))
         {
             ModelState.AddModelError("", "Usuario o contraseña incorrectos.");
+            return View(model);
+        }
+
+        if (user.TipoUsuario == "Doctor" &&
+            !await db.Doctores.AnyAsync(d => d.IdDoctor == user.IdUsuario && d.Aprobado))
+        {
+            ModelState.AddModelError("", "Tu cuenta médica todavía no está habilitada por administración.");
             return View(model);
         }
 
@@ -100,16 +107,76 @@ public class AccountController(OscorpDbContext db, PasswordService passwords) : 
 
             await transaction.CommitAsync();
         }
-        catch (DbUpdateException)
+        catch (DbUpdateException exception)
         {
+            logger.LogError(exception, "Error al guardar el registro de paciente.");
             await transaction.RollbackAsync();
-            ModelState.AddModelError(nameof(model.Usuario),
-                "No se pudo crear la cuenta. Comprueba que el usuario no esté registrado e inténtalo otra vez.");
+            ModelState.AddModelError("", "No se pudo guardar la cuenta. Si el problema continúa, contacta con administración.");
             return View(model);
         }
 
         TempData["Mensaje"] = "Paciente registrado correctamente. Ya puedes iniciar sesión con tu usuario y contraseña.";
         return RedirectToAction(nameof(Login));
+    }
+
+    [HttpGet, AllowAnonymous]
+    public async Task<IActionResult> RegisterDoctor()
+    {
+        if (User.Identity?.IsAuthenticated == true) return RedirectToAction(nameof(Login));
+        await LoadSpecialities();
+        return View(new CreateDoctorViewModel());
+    }
+
+    [HttpPost, AllowAnonymous, ValidateAntiForgeryToken]
+    public async Task<IActionResult> RegisterDoctor(CreateDoctorViewModel model)
+    {
+        if (User.Identity?.IsAuthenticated == true) return Forbid();
+
+        if (ModelState.IsValid)
+        {
+            var username = model.Usuario.Trim().ToLowerInvariant();
+            if (await db.Usuarios.AnyAsync(u => u.Correo.ToLower() == username))
+                ModelState.AddModelError(nameof(model.Usuario), "Ese usuario ya está registrado.");
+            if (!await db.Especialidades.AnyAsync(e => e.IdEspecialidad == model.IdEspecialidad))
+                ModelState.AddModelError(nameof(model.IdEspecialidad), "Selecciona una especialidad válida.");
+
+            if (ModelState.IsValid)
+            {
+                db.Doctores.Add(new Doctor
+                {
+                    IdEspecialidad = model.IdEspecialidad,
+                    Aprobado = false,
+                    Usuario = new Usuario
+                    {
+                        Nombre = model.Nombre.Trim(),
+                        Correo = username,
+                        Contrasena = passwords.Hash(model.Contrasena),
+                        TipoUsuario = "Doctor"
+                    }
+                });
+
+                try
+                {
+                    await db.SaveChangesAsync();
+                    TempData["Mensaje"] = "Solicitud enviada. Podrás ingresar cuando administración apruebe tu cuenta.";
+                    return RedirectToAction(nameof(Login));
+                }
+                catch (DbUpdateException exception)
+                {
+                    logger.LogError(exception, "Error al guardar el registro de médico.");
+                    ModelState.AddModelError("", "No se pudo guardar la solicitud. Revisa tus datos e inténtalo de nuevo.");
+                }
+            }
+        }
+
+        await LoadSpecialities();
+        return View(model);
+    }
+
+    private async Task LoadSpecialities()
+    {
+        ViewBag.Especialidades = new Microsoft.AspNetCore.Mvc.Rendering.SelectList(
+            await db.Especialidades.OrderBy(e => e.Nombre).ToListAsync(), "IdEspecialidad", "Nombre");
     }
 
     [HttpPost, Authorize, ValidateAntiForgeryToken]

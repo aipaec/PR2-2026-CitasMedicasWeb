@@ -4,7 +4,7 @@ namespace OSCORP.Web.ViewModels;
 
 public class ReservaViewModel
 {
-    [Required]
+    [Range(1, int.MaxValue, ErrorMessage = "Selecciona un horario disponible.")]
     public int IdHorario { get; set; }
 
     [Required, Range(1, 120, ErrorMessage = "Ingresa una edad válida.")]

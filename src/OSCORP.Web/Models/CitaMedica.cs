@@ -14,4 +14,6 @@ public class CitaMedica
     public string Estado { get; set; } = "Pendiente";
     public Paciente? Paciente { get; set; }
     public Horario? Horario { get; set; }
+    public string? AntecedentesRegistrados { get; set; }
+    public string? MedicamentosRegistrados { get; set; }
 }

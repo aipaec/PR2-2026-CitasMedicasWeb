@@ -7,7 +7,20 @@
 <div><strong>@ViewBag.Horarios</strong><span>Horarios</span></div>
 </div>
 <div class="actions">
+    <a class="button secondary" asp-action="Doctors">Gestionar médicos</a>
     <a class="button" asp-action="CreateDoctor">Dar de alta a un médico</a>
     <a class="button secondary" asp-action="Schedules">Consultar horarios</a>
     <a class="button secondary" asp-action="CreateSchedule">Crear horario</a>
 </div>
+
+@if (ViewBag.Solicitudes is IEnumerable<OSCORP.Web.Models.Doctor> solicitudes && solicitudes.Any())
+{
+    <h2>Solicitudes de médicos</h2>
+    @foreach (var doctor in solicitudes)
+    {
+        <form asp-action="ApproveDoctor" asp-route-id="@doctor.IdDoctor" method="post" class="actions">
+            <span>@doctor.Usuario?.Nombre · @doctor.Especialidad?.Nombre</span>
+            <button class="button" type="submit">Aprobar cuenta</button>
+        </form>
+    }
+}

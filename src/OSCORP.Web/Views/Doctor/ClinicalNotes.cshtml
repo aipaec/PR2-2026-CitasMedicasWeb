@@ -1,0 +1,14 @@
+@model ClinicalNotesViewModel
+@{ ViewData["Title"] = "Notas de la cita"; }
+<div class="form-card">
+    <h1>Notas de la cita</h1>
+    <form asp-action="ClinicalNotes" asp-route-id="@ViewBag.AppointmentId" method="post">
+        <div asp-validation-summary="All" class="validation"></div>
+        <label asp-for="Antecedentes">Antecedentes registrados por el médico</label>
+        <textarea asp-for="Antecedentes" rows="4" maxlength="1000"></textarea>
+        <label asp-for="Medicamentos">Medicamentos registrados por el médico</label>
+        <textarea asp-for="Medicamentos" rows="4" maxlength="1000"></textarea>
+        <button class="button" type="submit">Guardar notas</button>
+        <a class="button secondary" asp-action="Index">Volver a la agenda</a>
+    </form>
+</div>
