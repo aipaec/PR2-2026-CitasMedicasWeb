@@ -87,7 +87,7 @@ public class AdminController(OscorpDbContext db, PasswordService passwords) : Co
     {
         var usuario = (model.Usuario ?? string.Empty).Trim().ToLowerInvariant();
 
-        if (ModelState.IsValid && await db.Usuarios.AnyAsync(u => u.Correo == usuario))
+        if (ModelState.IsValid && await db.Usuarios.AnyAsync(u => u.Correo.ToLower() == usuario))
             ModelState.AddModelError(nameof(model.Usuario), "Ese nombre de usuario ya está registrado.");
 
         var especialidadExiste = await db.Especialidades.AnyAsync(e => e.IdEspecialidad == model.IdEspecialidad);
