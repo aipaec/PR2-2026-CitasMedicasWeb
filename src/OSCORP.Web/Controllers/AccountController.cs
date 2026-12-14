@@ -21,12 +21,13 @@ public class AccountController(OscorpDbContext db, PasswordService passwords) : 
     {
         if (!ModelState.IsValid) return View(model);
 
-        // Use the same normalization applied during registration.
-        var correo = model.Correo.Trim().ToLowerInvariant();
-        var user = await db.Usuarios.SingleOrDefaultAsync(u => u.Correo == correo);
+        // The database column is still named "correo" for compatibility,
+        // but patient accounts use it as a local username, not an email.
+        var usuario = model.Usuario.Trim().ToLowerInvariant();
+        var user = await db.Usuarios.SingleOrDefaultAsync(u => u.Correo == usuario);
         if (user is null || !passwords.Verify(user.Contrasena, model.Contrasena, out var upgrade))
         {
-            ModelState.AddModelError("", "Correo o contraseña incorrectos.");
+            ModelState.AddModelError("", "Usuario o contraseña incorrectos.");
             return View(model);
         }
 
@@ -40,7 +41,6 @@ public class AccountController(OscorpDbContext db, PasswordService passwords) : 
         {
             new(ClaimTypes.NameIdentifier, user.IdUsuario.ToString()),
             new(ClaimTypes.Name, user.Nombre),
-            new(ClaimTypes.Email, user.Correo),
             new(ClaimTypes.Role, user.TipoUsuario)
         };
         await HttpContext.SignInAsync(CookieAuthenticationDefaults.AuthenticationScheme,
@@ -62,22 +62,22 @@ public class AccountController(OscorpDbContext db, PasswordService passwords) : 
     {
         if (!ModelState.IsValid) return View(model);
 
-        var correo = model.Correo.Trim().ToLowerInvariant();
-        if (await db.Usuarios.AnyAsync(u => u.Correo == correo))
+        var usuario = model.Usuario.Trim().ToLowerInvariant();
+        if (await db.Usuarios.AnyAsync(u => u.Correo == usuario))
         {
-            ModelState.AddModelError(nameof(model.Correo), "Ese correo ya está registrado.");
+            ModelState.AddModelError(nameof(model.Usuario), "Ese nombre de usuario ya está en uso. Elige otro.");
             return View(model);
         }
 
-        // User and patient profile must be created together; never leave an
-        // account without its required patient record if the second insert fails.
+        // Create the login account and its patient profile as one transaction.
         await using var transaction = await db.Database.BeginTransactionAsync();
         try
         {
             var user = new Usuario
             {
                 Nombre = model.Nombre.Trim(),
-                Correo = correo,
+                // Reuse the existing unique column to avoid a destructive DB migration.
+                Correo = usuario,
                 Contrasena = passwords.Hash(model.Contrasena),
                 TipoUsuario = "Paciente"
             };
@@ -93,12 +93,12 @@ public class AccountController(OscorpDbContext db, PasswordService passwords) : 
         catch (DbUpdateException)
         {
             await transaction.RollbackAsync();
-            ModelState.AddModelError(nameof(model.Correo),
-                "No se pudo crear la cuenta. Verifica que el correo no esté registrado e inténtalo nuevamente.");
+            ModelState.AddModelError(nameof(model.Usuario),
+                "No se pudo crear la cuenta. Comprueba que el usuario no esté registrado e inténtalo otra vez.");
             return View(model);
         }
 
-        TempData["Mensaje"] = "Cuenta creada. Ahora puedes iniciar sesión.";
+        TempData["Mensaje"] = "Paciente registrado correctamente. Ya puedes iniciar sesión con tu usuario y contraseña.";
         return RedirectToAction(nameof(Login));
     }
 
