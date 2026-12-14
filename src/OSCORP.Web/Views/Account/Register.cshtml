@@ -1,17 +1,28 @@
 @model RegisterViewModel
-@{ ViewData["Title"] = "Crear cuenta"; }
+@{ ViewData["Title"] = "Crear cuenta de paciente"; }
 <div class="form-card">
 <h1>Registro de paciente</h1>
+<p>Completa tus datos para crear tu cuenta y reservar citas médicas.</p>
 <form asp-action="Register" method="post">
     <div asp-validation-summary="ModelOnly" class="validation"></div>
-    <label asp-for="Nombre">Nombre completo</label><input asp-for="Nombre" />
+    <label asp-for="Nombre">Nombre completo</label>
+    <input asp-for="Nombre" autocomplete="name" />
     <span asp-validation-for="Nombre" class="validation"></span>
-    <label asp-for="Correo">Correo electrónico</label><input asp-for="Correo" type="email" />
-    <span asp-validation-for="Correo" class="validation"></span>
-    <label asp-for="Contrasena">Contraseña (mínimo 8 caracteres)</label><input asp-for="Contrasena" />
+
+    <label asp-for="Usuario">Nombre de usuario</label>
+    <input asp-for="Usuario" autocomplete="username" placeholder="Ej. juanperez" />
+    <small>Este usuario será exclusivo para ingresar a esta página. No necesitas un correo electrónico.</small>
+    <span asp-validation-for="Usuario" class="validation"></span>
+
+    <label asp-for="Contrasena">Contraseña (mínimo 8 caracteres)</label>
+    <input asp-for="Contrasena" autocomplete="new-password" />
     <span asp-validation-for="Contrasena" class="validation"></span>
-    <label asp-for="ConfirmarContrasena">Confirmar contraseña</label><input asp-for="ConfirmarContrasena" />
+
+    <label asp-for="ConfirmarContrasena">Confirmar contraseña</label>
+    <input asp-for="ConfirmarContrasena" autocomplete="new-password" />
     <span asp-validation-for="ConfirmarContrasena" class="validation"></span>
-    <button class="button" type="submit">Crear cuenta</button>
+
+    <button class="button" type="submit">Crear cuenta de paciente</button>
 </form>
+<p>¿Ya tienes cuenta? <a asp-action="Login">Inicia sesión</a></p>
 </div>
