@@ -40,7 +40,18 @@ public class AppointmentsController(OscorpDbContext db, AppointmentService appoi
         }
 
         var patientId = int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
-        var result = await appointments.ReserveAsync(patientId, model.IdHorario, model.MotivoConsulta);
+        var patient = await db.Pacientes.FirstOrDefaultAsync(p => p.IdPaciente == patientId);
+        if (patient is null) return Forbid();
+
+        patient.Edad = model.Edad;
+        patient.Sexo = model.Sexo;
+        patient.Telefono = model.Telefono.Trim();
+        patient.Direccion = model.Direccion?.Trim();
+        patient.AntecedentesMedicos = model.AntecedentesMedicos?.Trim();
+        await db.SaveChangesAsync();
+
+        var result = await appointments.ReserveAsync(patientId, model.IdHorario, model.MotivoConsulta,
+            model.Sintomas, model.Alergias, model.MedicamentosActuales);
         if (!result.Ok)
         {
             ModelState.AddModelError("", result.Message);
