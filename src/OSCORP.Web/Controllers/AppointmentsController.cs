@@ -17,6 +17,7 @@ public class AppointmentsController(OscorpDbContext db, AppointmentService appoi
         var patientId = int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
         var list = await db.CitasMedicas
             .Include(c => c.Horario)!.ThenInclude(h => h!.Doctor)!.ThenInclude(d => d!.Usuario)
+            .Include(c => c.Horario)!.ThenInclude(h => h!.Doctor)!.ThenInclude(d => d!.Especialidad)
             .Where(c => c.IdPaciente == patientId)
             .OrderByDescending(c => c.Fecha)
             .ToListAsync();
