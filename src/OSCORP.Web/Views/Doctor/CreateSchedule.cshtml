@@ -1,0 +1,20 @@
+@model DoctorScheduleViewModel
+@{ ViewData["Title"] = "Publicar horario libre"; }
+<div class="form-card">
+<h1>Publicar horario libre</h1>
+<p>Los pacientes podrán reservar este bloque. Evita publicar horarios en los que no estarás disponible.</p>
+<form asp-action="CreateSchedule" method="post">
+    <div asp-validation-summary="ModelOnly" class="validation"></div>
+    <label asp-for="Fecha">Fecha</label>
+    <input asp-for="Fecha" type="date" />
+    <span asp-validation-for="Fecha" class="validation"></span>
+    <label asp-for="HoraInicio">Hora de inicio</label>
+    <input asp-for="HoraInicio" type="time" />
+    <span asp-validation-for="HoraInicio" class="validation"></span>
+    <label asp-for="HoraFin">Hora de fin</label>
+    <input asp-for="HoraFin" type="time" />
+    <span asp-validation-for="HoraFin" class="validation"></span>
+    <button class="button" type="submit">Publicar disponibilidad</button>
+    <a class="button secondary" asp-action="Index">Volver a mi agenda</a>
+</form>
+</div>
