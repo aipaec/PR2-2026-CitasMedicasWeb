@@ -21,7 +21,9 @@ public class AccountController(OscorpDbContext db, PasswordService passwords) : 
     {
         if (!ModelState.IsValid) return View(model);
 
-        var user = await db.Usuarios.SingleOrDefaultAsync(u => u.Correo == model.Correo);
+        // Use the same normalization applied during registration.
+        var correo = model.Correo.Trim().ToLowerInvariant();
+        var user = await db.Usuarios.SingleOrDefaultAsync(u => u.Correo == correo);
         if (user is null || !passwords.Verify(user.Contrasena, model.Contrasena, out var upgrade))
         {
             ModelState.AddModelError("", "Correo o contraseña incorrectos.");
@@ -59,23 +61,42 @@ public class AccountController(OscorpDbContext db, PasswordService passwords) : 
     public async Task<IActionResult> Register(RegisterViewModel model)
     {
         if (!ModelState.IsValid) return View(model);
-        if (await db.Usuarios.AnyAsync(u => u.Correo == model.Correo))
+
+        var correo = model.Correo.Trim().ToLowerInvariant();
+        if (await db.Usuarios.AnyAsync(u => u.Correo == correo))
         {
             ModelState.AddModelError(nameof(model.Correo), "Ese correo ya está registrado.");
             return View(model);
         }
 
-        var user = new Usuario
+        // User and patient profile must be created together; never leave an
+        // account without its required patient record if the second insert fails.
+        await using var transaction = await db.Database.BeginTransactionAsync();
+        try
         {
-            Nombre = model.Nombre.Trim(),
-            Correo = model.Correo.Trim().ToLowerInvariant(),
-            Contrasena = passwords.Hash(model.Contrasena),
-            TipoUsuario = "Paciente"
-        };
-        db.Usuarios.Add(user);
-        await db.SaveChangesAsync();
-        db.Pacientes.Add(new Paciente { IdPaciente = user.IdUsuario });
-        await db.SaveChangesAsync();
+            var user = new Usuario
+            {
+                Nombre = model.Nombre.Trim(),
+                Correo = correo,
+                Contrasena = passwords.Hash(model.Contrasena),
+                TipoUsuario = "Paciente"
+            };
+
+            db.Usuarios.Add(user);
+            await db.SaveChangesAsync();
+
+            db.Pacientes.Add(new Paciente { IdPaciente = user.IdUsuario });
+            await db.SaveChangesAsync();
+
+            await transaction.CommitAsync();
+        }
+        catch (DbUpdateException)
+        {
+            await transaction.RollbackAsync();
+            ModelState.AddModelError(nameof(model.Correo),
+                "No se pudo crear la cuenta. Verifica que el correo no esté registrado e inténtalo nuevamente.");
+            return View(model);
+        }
 
         TempData["Mensaje"] = "Cuenta creada. Ahora puedes iniciar sesión.";
         return RedirectToAction(nameof(Login));
