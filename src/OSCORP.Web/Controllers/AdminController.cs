@@ -38,8 +38,8 @@ public class AdminController(OscorpDbContext db, PasswordService passwords) : Co
     [HttpPost, ValidateAntiForgeryToken]
     public async Task<IActionResult> CreateSchedule(ScheduleViewModel model)
     {
-        if (model.Fecha.Date < DateTime.Today)
-            ModelState.AddModelError(nameof(model.Fecha), "La fecha no puede estar en el pasado.");
+        if (model.Fecha.Date.Add(model.HoraInicio) <= DateTime.Now)
+            ModelState.AddModelError(nameof(model.Fecha), "El horario debe estar en una fecha y hora futuras.");
         if (model.HoraFin <= model.HoraInicio)
             ModelState.AddModelError(nameof(model.HoraFin), "La hora final debe ser posterior a la hora inicial.");
 
