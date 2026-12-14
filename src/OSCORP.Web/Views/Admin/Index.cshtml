@@ -6,4 +6,8 @@
 <div><strong>@ViewBag.Citas</strong><span>Citas</span></div>
 <div><strong>@ViewBag.Horarios</strong><span>Horarios</span></div>
 </div>
-<a class="button" asp-action="Schedules">Consultar horarios</a>
+<div class="actions">
+    <a class="button" asp-action="CreateDoctor">Dar de alta a un médico</a>
+    <a class="button secondary" asp-action="Schedules">Consultar horarios</a>
+    <a class="button secondary" asp-action="CreateSchedule">Crear horario</a>
+</div>
