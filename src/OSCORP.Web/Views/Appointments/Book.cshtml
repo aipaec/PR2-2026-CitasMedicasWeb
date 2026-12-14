@@ -2,7 +2,7 @@
 @{ ViewData["Title"] = "Reservar cita"; var horarios = ViewBag.Horarios as List<Horario> ?? new(); }
 <div class="form-card wide">
 <h1>Reservar una cita</h1>
-<p>Selecciona un horario disponible y escribe el motivo de consulta.</p>
+<p>Elige médico, especialidad y horario. Completa tus datos para que el doctor conozca el motivo de la consulta.</p>
 @if (!horarios.Any())
 {
     <p class="validation">No hay horarios disponibles.</p>
@@ -12,7 +12,8 @@ else
 {
 <form asp-action="Book" method="post">
     <div asp-validation-summary="ModelOnly" class="validation"></div>
-    <label asp-for="IdHorario">Horario disponible</label>
+    <h2>Horario médico</h2>
+    <label asp-for="IdHorario">Doctor · especialidad · fecha · hora</label>
     <select asp-for="IdHorario">
         <option value="">-- Selecciona un horario --</option>
         @foreach (var h in horarios) {
@@ -20,9 +21,26 @@ else
         }
     </select>
     <span asp-validation-for="IdHorario" class="validation"></span>
-    <label asp-for="MotivoConsulta">Motivo de consulta</label>
-    <textarea asp-for="MotivoConsulta" rows="3"></textarea>
+
+    <h2>Datos del paciente</h2>
+    <p>Nombre: <strong>@User.Identity?.Name</strong> (tomado de tu cuenta)</p>
+    <label asp-for="Edad">Edad</label><input asp-for="Edad" type="number" min="1" max="120" />
+    <span asp-validation-for="Edad" class="validation"></span>
+    <label asp-for="Sexo">Sexo</label>
+    <select asp-for="Sexo"><option value="">Selecciona</option><option>Femenino</option><option>Masculino</option><option>Prefiero no indicarlo</option></select>
+    <span asp-validation-for="Sexo" class="validation"></span>
+    <label asp-for="Telefono">Teléfono de contacto</label><input asp-for="Telefono" />
+    <span asp-validation-for="Telefono" class="validation"></span>
+    <label asp-for="Direccion">Dirección (opcional)</label><input asp-for="Direccion" />
+
+    <h2>Información de salud</h2>
+    <label asp-for="MotivoConsulta">Motivo de la consulta</label><textarea asp-for="MotivoConsulta" rows="2"></textarea>
     <span asp-validation-for="MotivoConsulta" class="validation"></span>
+    <label asp-for="Sintomas">Síntomas actuales</label><textarea asp-for="Sintomas" rows="3"></textarea>
+    <label asp-for="Alergias">Alergias conocidas (opcional)</label><textarea asp-for="Alergias" rows="2"></textarea>
+    <label asp-for="MedicamentosActuales">Medicamentos que utiliza (opcional)</label><textarea asp-for="MedicamentosActuales" rows="2"></textarea>
+    <label asp-for="AntecedentesMedicos">Antecedentes médicos importantes (opcional)</label><textarea asp-for="AntecedentesMedicos" rows="3"></textarea>
+    <p class="muted">Estos datos serán visibles para el médico que atienda la cita. Comparte solo información necesaria para tu atención.</p>
     <button class="button" type="submit">Confirmar reserva</button>
 </form>
 }
