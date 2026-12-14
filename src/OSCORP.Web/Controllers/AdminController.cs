@@ -85,7 +85,7 @@ public class AdminController(OscorpDbContext db, PasswordService passwords) : Co
     [HttpPost, ValidateAntiForgeryToken]
     public async Task<IActionResult> CreateDoctor(CreateDoctorViewModel model)
     {
-        var usuario = model.Usuario.Trim().ToLowerInvariant();
+        var usuario = (model.Usuario ?? string.Empty).Trim().ToLowerInvariant();
 
         if (ModelState.IsValid && await db.Usuarios.AnyAsync(u => u.Correo == usuario))
             ModelState.AddModelError(nameof(model.Usuario), "Ese nombre de usuario ya está registrado.");
