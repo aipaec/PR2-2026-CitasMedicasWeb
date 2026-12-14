@@ -7,7 +7,7 @@ namespace OSCORP.Web.Services;
 public class AppointmentService(OscorpDbContext db)
 {
     public async Task<(bool Ok, string Message, int? AppointmentId)> ReserveAsync(
-        int patientId, int scheduleId, string reason)
+        int patientId, int scheduleId, string reason, string? symptoms, string? allergies, string? currentMedication)
     {
         await using var transaction = await db.Database.BeginTransactionAsync(
             System.Data.IsolationLevel.Serializable);
@@ -38,6 +38,9 @@ public class AppointmentService(OscorpDbContext db)
             Fecha = schedule.Fecha.Date,
             Hora = schedule.HoraInicio,
             MotivoConsulta = reason.Trim(),
+            Sintomas = symptoms?.Trim(),
+            Alergias = allergies?.Trim(),
+            MedicamentosActuales = currentMedication?.Trim(),
             Estado = "Pendiente"
         };
 
