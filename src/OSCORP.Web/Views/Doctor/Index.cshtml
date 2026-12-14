@@ -1,9 +1,26 @@
 @model IEnumerable<CitaMedica>
-@{ ViewData["Title"] = "Agenda del doctor"; }
-<h1>Agenda médica</h1><p>Citas asignadas a tu perfil.</p>
-<table><thead><tr><th>Fecha</th><th>Hora</th><th>Paciente</th><th>Motivo</th><th>Estado</th></tr></thead><tbody>
-@foreach (var c in Model) {
-<tr><td>@c.Fecha.ToString("dd/MM/yyyy")</td><td>@c.Hora.ToString(@"hh\:mm")</td>
-<td>@c.Paciente?.Usuario?.Nombre</td><td>@c.MotivoConsulta</td><td>@c.Estado</td></tr>
+@{ ViewData["Title"] = "Agenda del doctor"; var horarios = ViewBag.Horarios as List<Horario> ?? new(); }
+<div class="page-heading">
+    <div><h1>Agenda médica</h1><p>Consulta tus citas y administra tus horarios libres.</p></div>
+    <a class="button" asp-action="CreateSchedule">Agregar horario libre</a>
+</div>
+<h2>Mis horarios</h2>
+@if (!horarios.Any()) { <p>Aún no publicaste horarios disponibles.</p> }
+else {
+<table><thead><tr><th>Fecha</th><th>Desde</th><th>Hasta</th><th>Estado</th></tr></thead><tbody>
+@foreach (var h in horarios) {
+<tr><td>@h.Fecha.ToString("dd/MM/yyyy")</td><td>@h.HoraInicio.ToString(@"hh\:mm")</td><td>@h.HoraFin.ToString(@"hh\:mm")</td><td>@(h.Estado == "Ocupado" ? "Reservado" : h.Estado)</td></tr>
 }
 </tbody></table>
+}
+<h2>Citas reservadas</h2>
+@if (!Model.Any()) { <p>Todavía no tienes citas reservadas.</p> }
+else {
+<table><thead><tr><th>Fecha</th><th>Hora</th><th>Paciente</th><th>Edad</th><th>Sexo</th><th>Teléfono</th><th>Motivo</th><th>Síntomas</th><th>Estado</th></tr></thead><tbody>
+@foreach (var c in Model) {
+<tr><td>@c.Fecha.ToString("dd/MM/yyyy")</td><td>@c.Hora.ToString(@"hh\:mm")</td>
+<td>@c.Paciente?.Usuario?.Nombre</td><td>@c.Paciente?.Edad</td><td>@c.Paciente?.Sexo</td><td>@c.Paciente?.Telefono</td>
+<td>@c.MotivoConsulta</td><td>@c.Sintomas</td><td>@c.Estado</td></tr>
+}
+</tbody></table>
+}
