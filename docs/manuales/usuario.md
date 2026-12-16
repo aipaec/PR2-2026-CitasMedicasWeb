@@ -24,3 +24,7 @@ En la portada, abre **Ingresar** si ya tienes cuenta. El sistema te lleva al pan
 4. Usa **Crear horario** o **Consultar horarios** para gestionar la disponibilidad.
 
 Para una demostración usa datos ficticios. Las capturas de los pasos se registran junto al [informe de validación](../validacion-h5.md).
+
+## Portada
+
+![Portada local de OSCORP con accesos de paciente y médico](../evidencias/01-portada.png)

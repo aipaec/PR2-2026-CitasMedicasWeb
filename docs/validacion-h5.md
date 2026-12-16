@@ -20,3 +20,9 @@ Versión funcional de referencia: [ce410bc](https://github.com/aipaec/PR2-2026-C
 | Instalación independiente | Otro integrante configura una base de prueba y reproduce el flujo siguiendo el manual. | Pendiente de evidencia |
 
 La entrega se probó en un entorno de desarrollo. Quedan pendientes pruebas automatizadas y la validación de un despliegue estable.
+
+## Evidencia de la portada
+
+La portada local respondió con HTTP 200. En esta sesión, los formularios devolvieron HTTP 500 y la conexión directa a SQL Server falló por autenticación de Windows. Todavía se requiere una ejecución funcional con una base de pruebas para evidenciar el flujo de reservas.
+
+[Captura de la portada](evidencias/01-portada.png)
