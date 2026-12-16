@@ -71,3 +71,10 @@ El código fuente de la aplicación web está publicado en `src/OSCORP.Web/` y u
 La configuración y ejecución local deben verificarse siguiendo las instrucciones del README ubicado en `src/OSCORP.Web/`.
 
 Las pruebas automatizadas y la integración continua todavía están pendientes de implementación.
+## Entregables del Hito 5
+
+- [Manual de usuario](docs/manuales/usuario.md)
+- [Manual técnico y de despliegue](docs/manuales/tecnico.md)
+- [Informe de validación](docs/validacion-h5.md)
+- [Guion del video comercial](docs/video-h5.md)
+- [Presentación de defensa](docs/OSCORP_Defensa_Hito5.pptx)

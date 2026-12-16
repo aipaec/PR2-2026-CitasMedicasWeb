@@ -1,0 +1,22 @@
+# Validación del producto · Hito 5
+
+Versión funcional de referencia: [ce410bc](https://github.com/aipaec/PR2-2026-CitasMedicasWeb/commit/ce410bc6c5fd5c3022b73504c2ce321e8e518d4f).
+
+## Resultados observados
+
+- La compilación local de la versión con notas clínicas terminó con 0 errores y 0 advertencias.
+- En capturas del entorno local se observó la portada, el acceso de paciente a **Mis citas** y el panel de administración con una solicitud pendiente. Adjuntar capturas depuradas antes de cerrar el informe.
+- Durante la instalación se detectaron una conexión apuntando a otra instancia y columnas clínicas ausentes. Se documentó la configuración local y se agregó la actualización aditiva. Queda por repetir la instalación desde cero y registrar el resultado.
+
+## Pruebas de aceptación pendientes de evidenciar
+
+| Caso | Resultado esperado | Estado |
+|---|---|---|
+| Solicitud y aprobación médica | El médico pendiente no accede a la agenda. Después de aprobarlo, puede ingresar. | Pendiente de evidencia |
+| Publicación de horarios | Un médico aprobado publica un turno futuro. Un horario cruzado se rechaza. | Pendiente de evidencia |
+| Reserva y comprobante | La cita aparece en Mis citas, se emite el comprobante y el médico ve la reserva. | Pendiente de evidencia |
+| Dos pacientes, un horario | Solo se guarda una cita para el mismo turno. | Pendiente de evidencia |
+| Notas de una cita | El médico asignado guarda y vuelve a abrir las notas. Otro médico queda sin acceso a la cita. | Pendiente de evidencia |
+| Instalación independiente | Otro integrante configura una base de prueba y reproduce el flujo siguiendo el manual. | Pendiente de evidencia |
+
+La entrega se probó en un entorno de desarrollo. Quedan pendientes pruebas automatizadas y la validación de un despliegue estable.

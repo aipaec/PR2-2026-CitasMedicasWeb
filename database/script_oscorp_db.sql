@@ -110,16 +110,16 @@ CREATE TABLE tratamiento_medicamentos (
 );
 GO
 INSERT INTO usuarios (nombre, correo, contrasena, tipo_usuario) VALUES
-('Dr. Roberto Gomez', 'roberto.gomez@oscorp.com', 'pass123', 'Doctor'),
-('Dra. Maria Delgado', 'maria.delgado@oscorp.com', 'pass123', 'Doctor'),
-('Dr. Carlos Mendoza', 'carlos.mendoza@oscorp.com', 'pass123', 'Doctor'),
-('Dra. Ana Torres', 'ana.torres@oscorp.com', 'pass123', 'Doctor'),
-('Dr. Luis Paredes', 'luis.paredes@oscorp.com', 'pass123', 'Doctor'),
-('Juan Perez', 'juan.perez@gmail.com', 'client123', 'Paciente'),
-('Sofia Rodriguez', 'sofia.rodriguez@gmail.com', 'client123', 'Paciente'),
-('Mateo Fernandez', 'mateo.fernandez@gmail.com', 'client123', 'Paciente'),
-('Lucia Morales', 'lucia.morales@gmail.com', 'client123', 'Paciente'),
-('Diego Sanchez', 'diego.sanchez@gmail.com', 'client123', 'Paciente');
+('Dr. Roberto Gomez', 'roberto.gomez@oscorp.com', '!CUENTA-DEMO-DESHABILITADA!', 'Doctor'),
+('Dra. Maria Delgado', 'maria.delgado@oscorp.com', '!CUENTA-DEMO-DESHABILITADA!', 'Doctor'),
+('Dr. Carlos Mendoza', 'carlos.mendoza@oscorp.com', '!CUENTA-DEMO-DESHABILITADA!', 'Doctor'),
+('Dra. Ana Torres', 'ana.torres@oscorp.com', '!CUENTA-DEMO-DESHABILITADA!', 'Doctor'),
+('Dr. Luis Paredes', 'luis.paredes@oscorp.com', '!CUENTA-DEMO-DESHABILITADA!', 'Doctor'),
+('Juan Perez', 'juan.perez@gmail.com', '!CUENTA-DEMO-DESHABILITADA!', 'Paciente'),
+('Sofia Rodriguez', 'sofia.rodriguez@gmail.com', '!CUENTA-DEMO-DESHABILITADA!', 'Paciente'),
+('Mateo Fernandez', 'mateo.fernandez@gmail.com', '!CUENTA-DEMO-DESHABILITADA!', 'Paciente'),
+('Lucia Morales', 'lucia.morales@gmail.com', '!CUENTA-DEMO-DESHABILITADA!', 'Paciente'),
+('Diego Sanchez', 'diego.sanchez@gmail.com', '!CUENTA-DEMO-DESHABILITADA!', 'Paciente');
 
 INSERT INTO especialidades (nombre, descripcion) VALUES
 ('Medicina General', 'Atención médica primaria y preventiva'),

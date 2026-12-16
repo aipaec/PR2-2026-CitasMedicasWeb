@@ -12,7 +12,7 @@ public class PasswordService
     public bool Verify(string storedValue, string password, out bool needsUpgrade)
     {
         needsUpgrade = false;
-        if (string.IsNullOrWhiteSpace(storedValue)) return false;
+        if (string.IsNullOrWhiteSpace(storedValue) || storedValue == "!CUENTA-DEMO-DESHABILITADA!") return false;
 
         if (storedValue == password)
         {

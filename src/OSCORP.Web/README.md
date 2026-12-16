@@ -25,8 +25,8 @@ En una base existente, ejecuta solo el script aditivo `database/actualizar_datos
 - Panel de administración con resumen y consulta de horarios.
 - Comprobante imprimible/guardable como PDF desde el navegador.
 
-## Cuentas de prueba del SQL original
-Los horarios de ejemplo del SQL están fechados en octubre de 2026; agrega horarios futuros desde el panel de administración para probar reservas actuales. El SQL incluye contraseñas de ejemplo en texto plano: doctores `pass123`; pacientes `client123`. En el primer inicio de sesión válido, la aplicación reemplaza esa contraseña por un hash seguro. Cambia o elimina estas cuentas antes de desplegar el sistema.
+## Datos de prueba
+Los usuarios precargados por el script base tienen el acceso deshabilitado. Para probar el ingreso, registra cuentas desde la interfaz y habilita al médico desde Administración. Los horarios históricos solo sirven como datos de muestra.
 
 ## Notas importantes
 - El documento limita el alcance a la reserva de espacios; el comprobante no cobra ni registra pagos. El campo `monto` de la tabla existente no se usa.
