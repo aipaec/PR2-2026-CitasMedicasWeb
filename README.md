@@ -79,4 +79,4 @@ Las pruebas automatizadas y la integración continua todavía están pendientes 
 - [Guion del video comercial](docs/video-h5.md)
 - [Presentación de defensa](docs/OSCORP_Defensa_Hito5.pptx)
 
-- [Video comercial de OSCORP Medical (3 min 27 s)](docs/OSCORP_Video_Hito5.mp4)
+- [Video comercial de OSCORP Medical (3 min 08 s)](docs/OSCORP_Video_Hito5.mp4)

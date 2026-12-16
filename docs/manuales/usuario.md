@@ -25,6 +25,12 @@ En la portada, abre **Ingresar** si ya tienes cuenta. El sistema te lleva al pan
 
 Para una demostración usa datos ficticios. Las capturas de los pasos se registran junto al [informe de validación](../validacion-h5.md).
 
-## Portada
+## Capturas del recorrido
 
-![Portada local de OSCORP con accesos de paciente y médico](../evidencias/01-portada.png)
+- [Portada](../evidencias/01-portada.webp)
+- [Gestión de médicos](../evidencias/02-gestion-medicos.webp)
+- [Horarios registrados](../evidencias/03-horarios.webp)
+- [Mis citas](../evidencias/04-mis-citas.webp)
+- [Formulario de reserva](../evidencias/05-formulario.webp)
+- [Confirmación de la reserva](../evidencias/06-reserva-confirmada.webp)
+- [Comprobante](../evidencias/07-comprobante.webp)
